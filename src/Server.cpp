@@ -1,7 +1,7 @@
 #include "Server.hpp"
 
 #include <Geode/utils/web.hpp>
-#include <dankmeme.argon/include/argon.hpp>
+#include <dankmeme.argon/argon.hpp>
 #include <chrono>
 #include <unordered_set>
 
