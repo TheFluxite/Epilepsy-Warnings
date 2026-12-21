@@ -60,6 +60,9 @@ private:
 
         if (warningAlert) {
             FMODAudioEngine::sharedEngine()->playEffect("chestClick.ogg");
+            // Attach to this layer: by default the alert goes on the running scene, which is the
+            // temporary transition scene (deleted when the fade ends) if the API answers quickly
+            warningAlert->m_scene = this;
             warningAlert->show();
         }
     }

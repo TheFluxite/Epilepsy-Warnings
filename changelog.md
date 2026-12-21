@@ -1,6 +1,7 @@
 # v1.0.3
 
  * Ported to Geometry Dash 2.2091 and Geode v6
+ * Fixed the warning disappearing when the screen transition finishes
 
 # v1.0.2
 
