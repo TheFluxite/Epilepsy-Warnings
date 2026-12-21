@@ -6,7 +6,7 @@ using namespace geode::prelude;
 
 class $modify(MyLevelInfoLayer, LevelInfoLayer) {
     struct Fields {
-        EventListener<web::WebTask> m_listener;
+        async::TaskHolder<web::WebResponse> m_request;
     };
 
 public:
@@ -29,30 +29,24 @@ public:
         );
         // log::info("Checking epilepsy warning for level {}", levelID);
 
-        // Setup web request listener
-        m_fields->m_listener.bind([this, levelID](web::WebTask::Event* event) {
-            if (auto* response = event->getValue()) {
+        // Send the request; it's cancelled automatically if the layer is destroyed first
+        m_fields->m_request.spawn(
+            web::WebRequest().get(url),
+            [this, levelID](web::WebResponse response) {
+                if (!response.ok()) {
+                    log::warn("API request for {} failed (code {})", levelID, response.code());
+                    return;
+                }
                 handleApiResponse(response);
             }
-            else if (event->isCancelled()) {
-                log::warn("API request for {} was cancelled", levelID);
-            }
-            else if (auto* progress = event->getProgress()) {
-                // Optional: Handle progress updates if needed
-                // log::info("Request progress: {:.0f}%", progress->downloadProgress().value_or(0.f) * 100);
-            }
-        });
-
-        // Send the request
-        auto request = web::WebRequest();
-        m_fields->m_listener.setFilter(request.get(url));
+        );
 
         return true;
     }
 
 private:
-    void handleApiResponse(web::WebResponse* response) {
-        auto result = response->string().unwrapOr("false");
+    void handleApiResponse(web::WebResponse const& response) {
+        auto result = response.string().unwrapOr("false");
         
         if (result != "true") {
             return;

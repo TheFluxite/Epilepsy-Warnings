@@ -1,14 +1,14 @@
 {
-	"geode": "4.7.0",
+	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2074",
-		"android": "2.2074",
-		"mac": "2.2074",
-		"ios": "2.2074"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "fluxite.epilepsy_warnings",
 	"name": "Epilepsy Warnings",
-	"version": "v1.0.2",
+	"version": "v1.0.3",
 	"developer": "Fluxite",
 	"description": "Flags a Level that has epilepsy warnings",
 	"tags": ["online", "utility", "enhancement"],

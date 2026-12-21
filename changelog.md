@@ -1,3 +1,7 @@
+# v1.0.3
+
+ * Ported to Geometry Dash 2.2091 and Geode v6
+
 # v1.0.2
 
  * Fixed Transition Bug
