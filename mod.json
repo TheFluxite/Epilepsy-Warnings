@@ -8,9 +8,16 @@
 	},
 	"id": "fluxite.epilepsy_warnings",
 	"name": "Epilepsy Warnings",
-	"version": "v1.0.3",
+	"version": "v1.1.0",
 	"developer": "Fluxite",
 	"description": "Flags a Level that has epilepsy warnings",
+	"dependencies": {
+		"geode.node-ids": ">=v1.25.1",
+		"dankmeme.argon": ">=v2.0.0-beta.1"
+	},
+	"resources": {
+		"files": ["resources/*.json"]
+	},
 	"tags": ["online", "utility", "enhancement"],
 	"links": {
 		"community": "https://discord.gg/B8tHUnDjuy",
