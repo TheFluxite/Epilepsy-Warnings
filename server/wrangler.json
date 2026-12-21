@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "epilepsy-warnings",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "REVIEWERS": "26799928",
+    "ARGON_URL": "https://argon.globed.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "epilepsy-warnings",
+      "database_id": "2619ccc5-ef82-4876-bb11-5d7d5db42452",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -1,72 +1,81 @@
 #include <Geode/Geode.hpp>
+#include <Geode/binding/GJAccountManager.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
-#include <Geode/utils/web.hpp>
+#include "LevelReportPopup.hpp"
+#include "Server.hpp"
 
 using namespace geode::prelude;
 
+$on_mod(Loaded) {
+    levels::refresh();
+}
+
 class $modify(MyLevelInfoLayer, LevelInfoLayer) {
     struct Fields {
-        EventListener<web::WebTask> m_listener;
+        bool m_shouldWarn = false;
     };
 
-public:
     bool init(GJGameLevel* level, bool p1) {
-        if (!LevelInfoLayer::init(level, p1)) 
+        if (!LevelInfoLayer::init(level, p1))
             return false;
 
-        int levelID = level->m_levelID.value(); // convert m_levelID to human-readable/human-expected level ID value for the API, otherwise the API will return incorrect results
-
-        // Only check if level ID is valid
+        int levelID = level->m_levelID.value();
         if (levelID < 1) {
             log::warn("Invalid level ID!");
             return true;
         }
 
-        // Construct API URL
-        auto url = fmt::format(
-            "https://epilepsywarningapi.fluxitegmd.workers.dev/id/{}", 
-            levelID
-        );
-        // log::info("Checking epilepsy warning for level {}", levelID);
+        this->addReportButton();
+        levels::refresh();
 
-        // Setup web request listener
-        m_fields->m_listener.bind([this, levelID](web::WebTask::Event* event) {
-            if (auto* response = event->getValue()) {
-                handleApiResponse(response);
-            }
-            else if (event->isCancelled()) {
-                log::warn("API request for {} was cancelled", levelID);
-            }
-            else if (auto* progress = event->getProgress()) {
-                // Optional: Handle progress updates if needed
-                // log::info("Request progress: {:.0f}%", progress->downloadProgress().value_or(0.f) * 100);
-            }
-        });
-
-        // Send the request
-        auto request = web::WebRequest();
-        m_fields->m_listener.setFilter(request.get(url));
-
+        m_fields->m_shouldWarn = levels::isFlagged(levelID);
         return true;
     }
 
-private:
-    void handleApiResponse(web::WebResponse* response) {
-        auto result = response->string().unwrapOr("false");
-        
-        if (result != "true") {
+    void onEnterTransitionDidFinish() {
+        LevelInfoLayer::onEnterTransitionDidFinish();
+        if (m_fields->m_shouldWarn) {
+            m_fields->m_shouldWarn = false;
+            this->showWarning();
+        }
+    }
+
+    void addReportButton() {
+        auto menu = this->getChildByID("left-side-menu");
+        if (!menu) {
+            log::warn("Could not find the menu for the report button");
             return;
         }
-        
+        auto sprite = CCSprite::createWithSpriteFrameName("GJ_reportBtn_001.png");
+        limitNodeSize(sprite, { 30.f, 30.f }, 1.f, .1f);
+        auto button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(MyLevelInfoLayer::onReport));
+        button->setID("report-button"_spr);
+        menu->addChild(button);
+        menu->updateLayout();
+    }
+
+    void onReport(CCObject*) {
+        if (GJAccountManager::sharedState()->m_accountID < 1) {
+            FLAlertLayer::create(
+                "Not Logged In",
+                "You need to be <cy>logged in</c> to your Geometry Dash account to report a level.",
+                "OK"
+            )->show();
+            return;
+        }
+        LevelReportPopup::create(m_level->m_levelID.value())->show();
+    }
+
+    void showWarning() {
         auto warningAlert = FLAlertLayer::create(
-            "WARNING!", 
+            "WARNING!",
             "This level is in the Epileptic Warnings Database and may contain seizure-inducing effects!",
             "OK"
         );
-
-        if (warningAlert) {
-            FMODAudioEngine::sharedEngine()->playEffect("chestClick.ogg");
-            warningAlert->show();
-        }
+        FMODAudioEngine::sharedEngine()->playEffect("chestClick.ogg");
+        // Attach to this layer: by default the alert goes on the running scene, which can still be
+        // the temporary transition scene, and that is deleted when the fade ends
+        warningAlert->m_scene = this;
+        warningAlert->show();
     }
 };

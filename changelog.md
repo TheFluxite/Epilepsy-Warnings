@@ -1,3 +1,11 @@
+# v2.0.0
+
+ * Added a report button to the level screen: tell the reviewers about seizure-inducing levels
+ * Reviewers can accept or deny reports and ban trolls in the game
+ * The level list is now stored on your device, so warnings show instantly and also work offline
+ * Ported to Geometry Dash 2.2091 and Geode v6
+ * Fixed the warning disappearing when the screen transition finishes
+
 # v1.0.2
 
  * Fixed Transition Bug
