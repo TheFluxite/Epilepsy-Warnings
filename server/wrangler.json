@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "epilepsy-warnings",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "2619ccc5-ef82-4876-bb11-5d7d5db42452",
       "migrations_dir": "migrations"
     }
   ]
