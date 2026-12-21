@@ -1,5 +1,5 @@
-#include "ReportPopup.hpp"
-#include "ReviewPopup.hpp"
+#include "LevelReportPopup.hpp"
+#include "ReportReviewPopup.hpp"
 
 #include <Geode/binding/GJAccountManager.hpp>
 
@@ -9,8 +9,8 @@ using namespace geode::prelude;
 static constexpr size_t MIN_REASON = 10;
 static constexpr size_t MAX_REASON = 300;
 
-ReportPopup* ReportPopup::create(int levelID) {
-    auto ret = new ReportPopup();
+LevelReportPopup* LevelReportPopup::create(int levelID) {
+    auto ret = new LevelReportPopup();
     if (ret->init(levelID)) {
         ret->autorelease();
         return ret;
@@ -19,7 +19,7 @@ ReportPopup* ReportPopup::create(int levelID) {
     return nullptr;
 }
 
-bool ReportPopup::init(int levelID) {
+bool LevelReportPopup::init(int levelID) {
     if (!Popup::init(340.f, 240.f)) return false;
     this->setTitle("Report Level");
 
@@ -46,7 +46,7 @@ bool ReportPopup::init(int levelID) {
 
     m_sendButton = CCMenuItemSpriteExtra::create(
         ButtonSprite::create("Send", "goldFont.fnt", "GJ_button_01.png", .8f),
-        this, menu_selector(ReportPopup::onSend)
+        this, menu_selector(LevelReportPopup::onSend)
     );
     m_sendButton->setID("send-button");
     m_buttonMenu->addChildAtPosition(m_sendButton, Anchor::Bottom, { 0.f, 27.f });
@@ -54,14 +54,14 @@ bool ReportPopup::init(int levelID) {
     if (levels::isReviewer(GJAccountManager::sharedState()->m_accountID)) {
         auto sprite = ButtonSprite::create("Review", "bigFont.fnt", "GJ_button_04.png", .6f);
         sprite->setScale(.7f);
-        auto review = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(ReportPopup::onReview));
+        auto review = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(LevelReportPopup::onReview));
         review->setID("review-button");
         m_buttonMenu->addChildAtPosition(review, Anchor::BottomRight, { -42.f, 27.f });
     }
     return true;
 }
 
-void ReportPopup::onSend(CCObject*) {
+void LevelReportPopup::onSend(CCObject*) {
     auto levelID = numFromString<int>(m_idInput->getString()).unwrapOr(0);
     if (levelID < 1) {
         Notification::create("Enter a valid level ID", NotificationIcon::Error)->show();
@@ -97,6 +97,6 @@ void ReportPopup::onSend(CCObject*) {
     );
 }
 
-void ReportPopup::onReview(CCObject*) {
-    ReviewPopup::create()->show();
+void LevelReportPopup::onReview(CCObject*) {
+    ReportReviewPopup::create()->show();
 }

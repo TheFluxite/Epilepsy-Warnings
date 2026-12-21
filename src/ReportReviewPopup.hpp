@@ -3,9 +3,9 @@
 #include "Server.hpp"
 
 /// Shows the waiting reports one at a time. Only opens for reviewers, and the server checks every action.
-class ReviewPopup : public geode::Popup {
+class ReportReviewPopup : public geode::Popup {
 public:
-    static ReviewPopup* create();
+    static ReportReviewPopup* create();
 
 protected:
     struct Report {

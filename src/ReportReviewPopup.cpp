@@ -1,12 +1,12 @@
-#include "ReviewPopup.hpp"
+#include "ReportReviewPopup.hpp"
 
 #include <Geode/binding/GJSearchObject.hpp>
 #include <Geode/binding/LevelBrowserLayer.hpp>
 
 using namespace geode::prelude;
 
-ReviewPopup* ReviewPopup::create() {
-    auto ret = new ReviewPopup();
+ReportReviewPopup* ReportReviewPopup::create() {
+    auto ret = new ReportReviewPopup();
     if (ret->init()) {
         ret->autorelease();
         return ret;
@@ -15,7 +15,7 @@ ReviewPopup* ReviewPopup::create() {
     return nullptr;
 }
 
-bool ReviewPopup::init() {
+bool ReportReviewPopup::init() {
     if (!Popup::init(380.f, 260.f)) return false;
     this->setTitle("Review Reports");
 
@@ -39,27 +39,27 @@ bool ReviewPopup::init() {
         button->setPosition(position);
         m_actions->addChild(button);
     };
-    add(ButtonSprite::create("Accept", "goldFont.fnt", "GJ_button_01.png", .8f), menu_selector(ReviewPopup::onAccept), { 85.f, 28.f });
-    add(ButtonSprite::create("Deny", "goldFont.fnt", "GJ_button_05.png", .8f), menu_selector(ReviewPopup::onDeny), { 190.f, 28.f });
-    add(ButtonSprite::create("Ban", "goldFont.fnt", "GJ_button_06.png", .8f), menu_selector(ReviewPopup::onBan), { 290.f, 28.f });
+    add(ButtonSprite::create("Accept", "goldFont.fnt", "GJ_button_01.png", .8f), menu_selector(ReportReviewPopup::onAccept), { 85.f, 28.f });
+    add(ButtonSprite::create("Deny", "goldFont.fnt", "GJ_button_05.png", .8f), menu_selector(ReportReviewPopup::onDeny), { 190.f, 28.f });
+    add(ButtonSprite::create("Ban", "goldFont.fnt", "GJ_button_06.png", .8f), menu_selector(ReportReviewPopup::onBan), { 290.f, 28.f });
 
     auto view = ButtonSprite::create("View", "bigFont.fnt", "GJ_button_02.png", .6f);
     view->setScale(.7f);
-    add(view, menu_selector(ReviewPopup::onView), { 325.f, 195.f });
+    add(view, menu_selector(ReportReviewPopup::onView), { 325.f, 195.f });
 
     auto left = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
     left->setScale(.8f);
-    add(left, menu_selector(ReviewPopup::onPrevious), { -20.f, 130.f });
+    add(left, menu_selector(ReportReviewPopup::onPrevious), { -20.f, 130.f });
     auto right = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
     right->setScale(.8f);
     right->setFlipX(true);
-    add(right, menu_selector(ReviewPopup::onNext), { 400.f, 130.f });
+    add(right, menu_selector(ReportReviewPopup::onNext), { 400.f, 130.f });
 
     this->load();
     return true;
 }
 
-void ReviewPopup::load() {
+void ReportReviewPopup::load() {
     m_actions->setVisible(false);
     m_status->setString("Loading...");
     m_busy = true;
@@ -84,7 +84,7 @@ void ReviewPopup::load() {
     });
 }
 
-void ReviewPopup::showReport() {
+void ReportReviewPopup::showReport() {
     m_content->removeAllChildren();
     m_actions->setVisible(!m_reports.empty());
     m_status->setString(m_reports.empty() ? "No reports waiting" : "");
@@ -121,7 +121,7 @@ void ReviewPopup::showReport() {
     m_content->addChild(page);
 }
 
-void ReviewPopup::decide(std::string action) {
+void ReportReviewPopup::decide(std::string action) {
     if (m_busy || m_reports.empty()) return;
     m_busy = true;
     auto report = m_reports[m_index];
@@ -150,28 +150,28 @@ void ReviewPopup::decide(std::string action) {
     );
 }
 
-void ReviewPopup::onPrevious(CCObject*) {
+void ReportReviewPopup::onPrevious(CCObject*) {
     if (m_busy || m_reports.empty()) return;
     m_index = (m_index + m_reports.size() - 1) % m_reports.size();
     this->showReport();
 }
 
-void ReviewPopup::onNext(CCObject*) {
+void ReportReviewPopup::onNext(CCObject*) {
     if (m_busy || m_reports.empty()) return;
     m_index = (m_index + 1) % m_reports.size();
     this->showReport();
 }
 
-void ReviewPopup::onView(CCObject*) {
+void ReportReviewPopup::onView(CCObject*) {
     if (m_busy || m_reports.empty()) return;
     auto search = GJSearchObject::create(SearchType::Search, numToString(m_reports[m_index].levelID));
     CCDirector::get()->replaceScene(CCTransitionFade::create(.5f, LevelBrowserLayer::scene(search)));
 }
 
-void ReviewPopup::onAccept(CCObject*) { this->decide("accept"); }
-void ReviewPopup::onDeny(CCObject*) { this->decide("deny"); }
+void ReportReviewPopup::onAccept(CCObject*) { this->decide("accept"); }
+void ReportReviewPopup::onDeny(CCObject*) { this->decide("deny"); }
 
-void ReviewPopup::onBan(CCObject*) {
+void ReportReviewPopup::onBan(CCObject*) {
     if (m_busy || m_reports.empty()) return;
     createQuickPopup(
         "Ban Player",

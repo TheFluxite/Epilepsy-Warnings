@@ -2,9 +2,9 @@
 
 #include "Server.hpp"
 
-class ReportPopup : public geode::Popup {
+class LevelReportPopup : public geode::Popup {
 public:
-    static ReportPopup* create(int levelID);
+    static LevelReportPopup* create(int levelID);
 
 protected:
     geode::TextInput* m_idInput = nullptr;

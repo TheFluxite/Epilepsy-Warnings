@@ -1,7 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/binding/GJAccountManager.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
-#include "ReportPopup.hpp"
+#include "LevelReportPopup.hpp"
 #include "Server.hpp"
 
 using namespace geode::prelude;
@@ -63,7 +63,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
             )->show();
             return;
         }
-        ReportPopup::create(m_level->m_levelID.value())->show();
+        LevelReportPopup::create(m_level->m_levelID.value())->show();
     }
 
     void showWarning() {
