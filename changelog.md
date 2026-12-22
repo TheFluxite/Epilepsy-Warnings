@@ -1,5 +1,6 @@
-# v2.0.1
+# v2.1.0
 
+ * Reviewers get a popup after launching the game when reports are waiting
  * Fixed reports failing with "Could not reach the server" for many players
 
 # v2.0.0

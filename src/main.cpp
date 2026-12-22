@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/binding/GJAccountManager.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
+#include <Geode/modify/MenuLayer.hpp>
 #include "LevelReportPopup.hpp"
 #include "Server.hpp"
 
@@ -9,6 +10,15 @@ using namespace geode::prelude;
 $on_mod(Loaded) {
     levels::refresh();
 }
+
+// Reviewers hear about waiting reports when they reach the main menu after launching the game
+class $modify(MyMenuLayer, MenuLayer) {
+    bool init() {
+        if (!MenuLayer::init()) return false;
+        reviewers::announceWaitingReports();
+        return true;
+    }
+};
 
 class $modify(MyLevelInfoLayer, LevelInfoLayer) {
     struct Fields {

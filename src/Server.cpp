@@ -1,4 +1,9 @@
 #include "Server.hpp"
+#include "ReportReviewPopup.hpp"
+
+#include <Geode/binding/GJAccountManager.hpp>
+#include <Geode/binding/LevelEditorLayer.hpp>
+#include <Geode/binding/PlayLayer.hpp>
 
 #include <Geode/utils/web.hpp>
 #include <dankmeme.argon/argon.hpp>
@@ -111,5 +116,55 @@ namespace server {
 
     void send(Task& task, std::string path, matjson::Value body, Function<void(Response)> callback) {
         task.spawn(request(argon::startAuth(), std::move(path), std::move(body)), std::move(callback));
+    }
+}
+
+namespace reviewers {
+    static int s_waiting = 0;
+
+    // Shows the popup once a normal screen is up: not mid-transition (it would vanish with the
+    // transition scene) and not while playing or editing (it would interrupt). Retries every frame
+    // during a transition; otherwise waits for the next time the main menu opens.
+    static void showWhenReady() {
+        if (s_waiting < 1) return;
+        auto scene = CCDirector::get()->getRunningScene();
+        if (!scene || typeinfo_cast<CCTransitionScene*>(scene)) {
+            queueInMainThread([] { showWhenReady(); });
+            return;
+        }
+        if (PlayLayer::get() || LevelEditorLayer::get()) return;
+
+        auto count = std::exchange(s_waiting, 0);
+        createQuickPopup(
+            "Epilepsy Warnings",
+            count == 1
+                ? std::string("<cy>1</c> Epilepsy-Report is waiting for you!")
+                : fmt::format("<cy>{}</c> Epilepsy-Reports are waiting for you!", count),
+            "Later", "Review",
+            [](FLAlertLayer*, bool review) {
+                if (review) ReportReviewPopup::create()->show();
+            }
+        );
+    }
+
+    void announceWaitingReports() {
+        static bool asked = false;
+        if (s_waiting > 0) {
+            showWhenReady();
+            return;
+        }
+        if (asked || !levels::isReviewer(GJAccountManager::sharedState()->m_accountID)) return;
+        asked = true;
+
+        // Never destroyed: a static destructor at exit could run after the async runtime is gone
+        static auto task = new server::Task();
+        server::send(*task, "/review/count", matjson::Value::object(), [](server::Response response) {
+            if (response.isErr()) {
+                log::warn("Could not check for waiting reports: {}", response.unwrapErr());
+                return;
+            }
+            s_waiting = response.unwrap()["pending"].as<int>().unwrapOr(0);
+            showWhenReady();
+        });
     }
 }

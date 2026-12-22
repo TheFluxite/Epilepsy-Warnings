@@ -14,6 +14,11 @@ namespace levels {
     bool isReviewer(int accountID);
 }
 
+namespace reviewers {
+    /// Once per launch: asks the server how many reports wait and tells a reviewer about them. Main thread only.
+    void announceWaitingReports();
+}
+
 namespace server {
     using Response = geode::Result<matjson::Value>;
     using Task = geode::async::TaskHolder<Response>;

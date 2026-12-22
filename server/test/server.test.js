@@ -42,6 +42,7 @@ const call = async (path, body) => {
   return { status: res.status, ...(await res.json()) };
 };
 const report = (token, level_id, reason = "Fast flashing red and white") => call("/report", { token: String(token), level_id, reason });
+const count = async (token = REVIEWER) => call("/review/count", { token: String(token) });
 const pending = async () => (await call("/review/list", { token: String(REVIEWER) })).reports;
 const decide = (id, action, token = REVIEWER) => call("/review/decide", { token: String(token), id, action });
 
@@ -74,12 +75,15 @@ test("accept adds the level and closes every report for it", async () => {
   assert.equal((await report(5, 1001)).status, 201);
   assert.equal((await report(5, 1001)).status, 409);
   assert.equal((await report(6, 1001)).status, 201);
+  assert.equal((await count()).pending, 2);
+  assert.equal((await count(5)).status, 403);
   const reports = await pending();
   assert.equal(reports.length, 2);
   assert.equal(reports[0].username, "player5");
   assert.equal((await decide(reports[0].id, "accept")).status, 200);
   assert.equal((await decide(reports[1].id, "deny")).status, 409);
   assert.equal((await pending()).length, 0);
+  assert.equal((await count()).pending, 0);
   assert.ok((await call("/list")).levels.includes(1001));
 });
 

@@ -27,6 +27,7 @@ export default {
       switch (route) {
         case "GET /list": return await list(env);
         case "POST /report": return await report(await readBody(request), env);
+        case "POST /review/count": return await reviewCount(await readBody(request), env);
         case "POST /review/list": return await reviewList(await readBody(request), env);
         case "POST /review/decide": return await decide(await readBody(request), env);
         default: throw new ApiError(404, "Not found");
@@ -104,6 +105,13 @@ async function report(body, env) {
   ).bind(levelId, account.id, account.username, reason).run();
   if (!meta.changes) throw new ApiError(409, "You already reported this level");
   return json({ ok: true }, 201);
+}
+
+/** Sent once per game launch by reviewers' games, for the "reports are waiting" popup */
+async function reviewCount(body, env) {
+  await authenticateReviewer(body, env);
+  const row = await env.DB.prepare("SELECT COUNT(*) AS pending FROM reports WHERE status = 'pending'").first();
+  return json({ pending: row.pending });
 }
 
 async function reviewList(body, env) {
