@@ -14,5 +14,23 @@
       "database_id": "2619ccc5-ef82-4876-bb11-5d7d5db42452",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "env": {
+    "legacy": {
+      "name": "epilepsywarningapi",
+      "vars": {
+        "REVIEWERS": "26799928",
+        "ARGON_URL": "https://argon.globed.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "epilepsy-warnings",
+          "database_id": "2619ccc5-ef82-4876-bb11-5d7d5db42452",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  },
+  "$comment": "The mod uses the legacy name (epilepsywarningapi.fluxitegmd.workers.dev): Cloudflare DNS (1.1.1.1) fails to resolve the newer epilepsy-warnings name. Deploy both."
 }

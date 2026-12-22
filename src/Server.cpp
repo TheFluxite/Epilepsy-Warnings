@@ -7,7 +7,8 @@
 
 using namespace geode::prelude;
 
-static constexpr auto SERVER_URL = "https://epilepsy-warnings.fluxitegmd.workers.dev";
+// The older Worker name: Cloudflare DNS (1.1.1.1), which Geode often picks, fails to resolve the newer one
+static constexpr auto SERVER_URL = "https://epilepsywarningapi.fluxitegmd.workers.dev";
 static constexpr int64_t REFRESH_SECONDS = 12 * 60 * 60;
 static constexpr int64_t RETRY_SECONDS = 15 * 60;
 

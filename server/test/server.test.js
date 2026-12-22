@@ -52,6 +52,12 @@ test("list has the imported levels", async () => {
   assert.deepEqual(list.reviewers, [REVIEWER]);
 });
 
+test("old /id/ requests get the shutdown message", async () => {
+  const res = await call("/id/4284013");
+  assert.equal(res.status, 404);
+  assert.match(res.error, /v2\.0\.0/);
+});
+
 test("reports need a valid login and sensible input", async () => {
   assert.equal((await report("nope", 1000)).status, 401);
   assert.equal((await call("/report", { level_id: 1000, reason: "Fast flashing lights" })).status, 401);

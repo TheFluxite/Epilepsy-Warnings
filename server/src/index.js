@@ -19,6 +19,10 @@ const reviewers = (env) => env.REVIEWERS.split(",").map(Number).filter(Boolean);
 export default {
   async fetch(request, env) {
     const route = `${request.method} ${new URL(request.url).pathname}`;
+    // Old mod versions (before v2.0.0) asked /id/<level> for every level. Answer without touching the database.
+    if (route.startsWith("GET /id/")) {
+      return json({ error: "This API was shut down. Update the Epilepsy Warnings mod to v2.0.0 or newer." }, 404);
+    }
     try {
       switch (route) {
         case "GET /list": return await list(env);
