@@ -1,3 +1,7 @@
+# v2.0.1
+
+ * Fixed reports failing with "Could not reach the server" for many players
+
 # v2.0.0
 
  * Added a report button to the level screen: tell the reviewers about seizure-inducing levels
