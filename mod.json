@@ -8,7 +8,7 @@
 	},
 	"id": "fluxite.epilepsy_warnings",
 	"name": "Epilepsy Warnings",
-	"version": "v2.1.0",
+	"version": "v2.0.0",
 	"developer": "Fluxite",
 	"description": "Flags a Level that has epilepsy warnings",
 	"dependencies": {

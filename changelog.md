@@ -1,12 +1,8 @@
-# v2.1.0
-
- * Reviewers get a popup after launching the game when reports are waiting
- * Fixed reports failing with "Could not reach the server" for many players
-
 # v2.0.0
 
  * Added a report button to the level screen: tell the reviewers about seizure-inducing levels
  * Reviewers can accept or deny reports and ban trolls in the game
+ * Reviewers get a popup after launching the game when reports are waiting
  * The level list is now stored on your device, so warnings show instantly and also work offline
  * Ported to Geometry Dash 2.2091 and Geode v6
  * Fixed the warning disappearing when the screen transition finishes
