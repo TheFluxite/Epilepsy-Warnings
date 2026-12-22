@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Server.hpp"
+#include "api/Api.hpp"
 
 class LevelReportPopup : public geode::Popup {
 public:
@@ -10,9 +10,16 @@ protected:
     geode::TextInput* m_idInput = nullptr;
     geode::TextInput* m_reasonInput = nullptr;
     CCMenuItemSpriteExtra* m_sendButton = nullptr;
-    server::Task m_task;
+    api::Task m_task;
 
     bool init(int levelID);
+    void addInputs(int levelID);
+    void addButtons();
+    void setSending(bool sending);
+
+    std::optional<int> readLevelID() const;
+    std::optional<std::string> readReason() const;
+
     void onSend(cocos2d::CCObject*);
     void onReview(cocos2d::CCObject*);
 };

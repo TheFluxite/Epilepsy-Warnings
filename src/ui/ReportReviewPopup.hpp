@@ -1,8 +1,10 @@
 #pragma once
 
-#include "Server.hpp"
+#include "api/Api.hpp"
 
-/// Shows the waiting reports one at a time. Only opens for reviewers, and the server checks every action.
+enum class ReviewDecision { Accept, Deny, Ban };
+
+/// Shows the waiting reports one at a time
 class ReportReviewPopup : public geode::Popup {
 public:
     static ReportReviewPopup* create();
@@ -22,12 +24,20 @@ protected:
     cocos2d::CCLabelBMFont* m_status = nullptr;
     cocos2d::CCNode* m_content = nullptr;
     cocos2d::CCMenu* m_actions = nullptr;
-    server::Task m_task;
+    api::Task m_task;
 
     bool init() override;
+    void addActionButtons();
+    void addButton(cocos2d::CCNode* sprite, cocos2d::SEL_MenuHandler callback, cocos2d::CCPoint position);
+
     void load();
+    void setStatus(std::string const& text);
     void showReport();
-    void decide(std::string action);
+    void showReportDetails(Report const& report);
+
+    bool canAct() const;
+    void decide(ReviewDecision decision);
+    void removeSettledReports(Report const& decided, ReviewDecision decision);
 
     void onPrevious(cocos2d::CCObject*);
     void onNext(cocos2d::CCObject*);
